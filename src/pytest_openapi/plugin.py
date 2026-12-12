@@ -498,7 +498,6 @@ def pytest_collection_modifyitems(session, config, items):
 
 def pytest_collection_finish(session):
     """Print message about OpenAPI tests after collection."""
-
     config = session.config
 
     # Only print if we added OpenAPI tests

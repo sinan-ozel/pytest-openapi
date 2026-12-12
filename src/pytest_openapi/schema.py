@@ -6,6 +6,8 @@ Bridges the gap between OpenAPI 3.0.x and 3.1.x:
 - Nullable uses type: ["string", "null"] instead of nullable: true
 """
 
+__all__ = ["resolve_ref", "resolve_schema", "primary_type"]
+
 
 def resolve_ref(spec, ref_string):
     """Follow a JSON Pointer $ref to its schema within the spec
