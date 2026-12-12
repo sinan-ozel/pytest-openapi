@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0]
+
+### Added
+- `--openapi-request-interval SECONDS` throttles the generated requests:
+  at least this many seconds pass between two requests to the target API.
+  The default is `0` (no throttle). It helps when the server under test
+  calls a rate-limited upstream service, since the generated cases no
+  longer arrive in a burst. A negative value exits with code 2.
+
 ## [0.3.1]
 
 ### Added
