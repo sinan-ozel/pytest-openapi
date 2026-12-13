@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import time
 from unittest.mock import MagicMock, patch
 
@@ -98,6 +99,33 @@ def test_string_edge_cases():
     assert any(
         '"' in str(e) or "'" in str(e) or ":" in str(e) for e in test_cases
     )
+
+
+def test_pattern_generates_first_matches_only():
+    """A pattern with an astronomically large set of matches (16**32) must
+    yield its first few matches without enumerating them all."""
+    from pytest_openapi.case_generator import generate_string_test_cases
+
+    test_cases = generate_string_test_cases({"pattern": "^[0-9a-f]{32}$"})
+
+    assert len(test_cases) == 3
+    for case in test_cases:
+        assert re.fullmatch("[0-9a-f]{32}", case)
+
+
+def test_pattern_alternation_keeps_order():
+    """The first alternative of a pattern comes first, so a known-good value
+    can be listed first."""
+    from pytest_openapi.case_generator import generate_string_test_cases
+
+    test_cases = generate_string_test_cases(
+        {"pattern": "^(sample|[0-9a-f]{32})$"}
+    )
+
+    assert test_cases[0] == "sample"
+    assert len(test_cases) == 3
+    for case in test_cases:
+        assert re.fullmatch("sample|[0-9a-f]{32}", case)
 
 
 def test_integer_boundary_testing():

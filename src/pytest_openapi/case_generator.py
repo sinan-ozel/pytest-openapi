@@ -1,7 +1,7 @@
 """Generate test cases from OpenAPI schemas."""
 
 import re
-from itertools import product
+from itertools import islice, product
 
 from .schema import primary_type, resolve_schema
 
@@ -85,8 +85,10 @@ def generate_string_test_cases(schema, valid_only=False):
         try:
             import exrex  # noqa: PLC0415
 
-            # Generate a few test cases from the regex
-            test_cases.extend(list(exrex.generate(schema["pattern"]))[:3])
+            # Generate a few test cases from the regex. exrex.generate is
+            # lazy, so take only the first few matches: materialising every
+            # match never finishes for patterns like `[0-9a-f]{32}`.
+            test_cases.extend(islice(exrex.generate(schema["pattern"]), 3))
         except ImportError:
             print(
                 "⚠️  Warning: 'exrex' package not installed. "
