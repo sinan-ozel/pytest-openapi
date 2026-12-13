@@ -106,15 +106,10 @@ jobs:
       - name: Setup Docker
         uses: docker/setup-buildx-action@v2
 
-      - name: Install Docker Compose
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y docker-compose
-
       - name: Run Tests In Docker
         working-directory: tests
         run: |
-          docker-compose up --build --remove-orphans --force-recreate --abort-on-container-exit --exit-code-from test
+          docker compose up --build --remove-orphans --force-recreate --abort-on-container-exit --exit-code-from test
 
   detect_changes:
     name: Detect if Codebase Changed

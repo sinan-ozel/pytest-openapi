@@ -704,3 +704,25 @@ def test_full_object_schema_with_email_format_generates_invalid_email():
         f"Expected at least one generated object with an invalid email, "
         f"but all email values look valid: {[tc.get('email') for tc in test_cases if isinstance(tc, dict)]}"
     )
+
+
+def test_request_interval_spaces_requests():
+    """make_request waits so that requests are at least the configured
+    interval apart, and does nothing when the interval is 0."""
+    from pytest_openapi import contract
+
+    response = MagicMock(status_code=200)
+    with patch("pytest_openapi.contract.requests.get", return_value=response):
+        contract.set_request_interval(0)
+        start = time.monotonic()
+        for _ in range(3):
+            contract.make_request("GET", "http://x/")
+        assert time.monotonic() - start < 0.1
+
+        contract.set_request_interval(0.2)
+        start = time.monotonic()
+        for _ in range(3):
+            contract.make_request("GET", "http://x/")
+        # The first request is immediate; the next two each wait 0.2 s.
+        assert time.monotonic() - start >= 0.4
+    contract.set_request_interval(0)

@@ -2,6 +2,7 @@
 
 import json
 import re
+import time
 
 import requests
 
@@ -65,6 +66,30 @@ def collect_streaming_response(response):
     return text
 
 
+# Minimum number of seconds between two requests to the target API. Set
+# from ``--openapi-request-interval``; 0 disables throttling.
+_request_interval = 0.0
+_last_request_at = None
+
+
+def set_request_interval(seconds):
+    """Set the minimum spacing between requests and reset the clock."""
+    global _request_interval, _last_request_at
+    _request_interval = max(0.0, float(seconds))
+    _last_request_at = None
+
+
+def _throttle():
+    """Sleep until at least ``_request_interval`` seconds have passed
+    since the previous request was sent."""
+    global _last_request_at
+    if _request_interval > 0 and _last_request_at is not None:
+        wait = _request_interval - (time.monotonic() - _last_request_at)
+        if wait > 0:
+            time.sleep(wait)
+    _last_request_at = time.monotonic()
+
+
 def make_request(method, url, json=None, timeout=10):
     """Wrapper for HTTP requests that logs all requests and responses
     for reporting.
@@ -78,6 +103,8 @@ def make_request(method, url, json=None, timeout=10):
     Returns:
         requests.Response object
     """
+    _throttle()
+
     # Make the actual request
     if method.upper() == "GET":
         response = requests.get(url, timeout=timeout)

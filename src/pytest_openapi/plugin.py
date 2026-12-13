@@ -66,6 +66,17 @@ def pytest_addoption(parser):
         ),
     )
     group.addoption(
+        "--openapi-request-interval",
+        action="store",
+        metavar="SECONDS",
+        default=0.0,
+        help=(
+            "Minimum seconds between two requests to the target API."
+            " Use it to stay under a rate limit when the server calls"
+            " a rate-limited upstream service (default: 0, no throttle)"
+        ),
+    )
+    group.addoption(
         "--openapi-retries",
         action="store",
         metavar="N",
@@ -105,6 +116,13 @@ def pytest_configure(config):
         no_stdout = config.getoption("--openapi-no-stdout")
         ignore_pattern = config.getoption("--openapi-ignore")
         openapi_timeout = float(config.getoption("--openapi-timeout"))
+        request_interval = float(config.getoption("--openapi-request-interval"))
+        if request_interval < 0:
+            pytest.exit(
+                "--openapi-request-interval must not be negative",
+                returncode=2,
+            )
+        contract.set_request_interval(request_interval)
         openapi_retries = int(config.getoption("--openapi-retries"))
         openapi_retry_wait = float(config.getoption("--openapi-retry-wait"))
         max_attempts = openapi_retries + 1
@@ -478,9 +496,9 @@ def pytest_collection_modifyitems(session, config, items):
     config._openapi_generated_count = generated_count
 
 
+@pytest.hookimpl(trylast=True)  # run after the terminal reporter
 def pytest_collection_finish(session):
     """Print message about OpenAPI tests after collection."""
-
     config = session.config
 
     # Only print if we added OpenAPI tests
@@ -503,10 +521,6 @@ def pytest_collection_finish(session):
                     f"created {generated_count} {generated_word}"
                     " generated from schema"
                 )
-
-
-# Use hookimpl with trylast to ensure this runs after terminal reporter
-pytest_collection_finish.trylast = True
 
 
 def pytest_unconfigure(config):
