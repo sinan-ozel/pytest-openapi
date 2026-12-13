@@ -496,6 +496,7 @@ def pytest_collection_modifyitems(session, config, items):
     config._openapi_generated_count = generated_count
 
 
+@pytest.hookimpl(trylast=True)  # run after the terminal reporter
 def pytest_collection_finish(session):
     """Print message about OpenAPI tests after collection."""
     config = session.config
@@ -520,10 +521,6 @@ def pytest_collection_finish(session):
                     f"created {generated_count} {generated_word}"
                     " generated from schema"
                 )
-
-
-# Use hookimpl with trylast to ensure this runs after terminal reporter
-pytest_collection_finish.trylast = True
 
 
 def pytest_unconfigure(config):
